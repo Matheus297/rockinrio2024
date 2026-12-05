@@ -1,7 +1,9 @@
 'use client'
 
 
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
 import { ArrowImage, ButtonItem, CountryImage, Lista, Logo, NavbarContent, SectionItem, WrapperCell, WrapperCountry, WrapperCountryCell, WrapperImage, WrapperLabel, WrapperLabelList, WrapperListCountry, WrapperSelect } from "./styles"
 import { MainContext } from "@/context/context";
 
@@ -30,6 +32,20 @@ const Navbar = () => {
         }
     );
     const [lastScrollY, setLastScrollY] = useState(0);
+    const navRef = useRef<HTMLDivElement>(null);
+
+    // Entrada da navbar: logo e menu descem do topo, uma vez ao carregar
+    useGSAP(() => {
+        gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
+            gsap.from('[data-anim="nav-item"]', {
+                y: -40,
+                autoAlpha: 0,
+                duration: 1,
+                ease: "expo.out",
+                stagger: 0.12,
+            });
+        });
+    }, { scope: navRef });
 
     const MainContextProvider = useContext(MainContext);
 
@@ -80,11 +96,11 @@ const Navbar = () => {
 
 
     return (
-        <NavbarContent $isHidden={showNavbar}>
-            <WrapperImage>
+        <NavbarContent ref={navRef} $isHidden={showNavbar}>
+            <WrapperImage data-anim="nav-item">
                 <Logo src={RockInRioLogo} alt='rock' />
             </WrapperImage>
-            <Lista>
+            <Lista data-anim="nav-item">
                 <>
                     {typeLanguage && typeLanguage.list.map((n: any, index: number) => {
                         return (

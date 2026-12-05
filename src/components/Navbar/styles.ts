@@ -1,6 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
-import styled from "styled-components";
+import styled, { css } from "styled-components";
+
+// Dropdown sai do gatilho (topo) em vez de aparecer do nada.
+// $isHidden = true significa fechado neste componente.
+const dropdownMotion = css<{ $isHidden?: boolean }>`
+    transform-origin: top center;
+    opacity: ${props => props.$isHidden ? 0 : 1};
+    transform: ${props => props.$isHidden ? 'scale(0.95)' : 'scale(1)'};
+    visibility: ${props => props.$isHidden ? 'hidden' : 'visible'};
+    pointer-events: ${props => props.$isHidden ? 'none' : 'auto'};
+    transition:
+        opacity 180ms var(--ease-out),
+        transform 180ms var(--ease-out),
+        visibility 180ms;
+
+    @media (prefers-reduced-motion: reduce) {
+        transform: none;
+    }
+`;
 
 
 interface Props {
@@ -20,7 +38,18 @@ export const NavbarContent = styled.div<Props>`
     top: 0px;
     position: fixed;
     z-index: 9999;
-    display: ${props => props.$isHidden ? 'flex' : 'none'};
+    display: flex;
+    transform: ${props => props.$isHidden ? 'translateY(0)' : 'translateY(-100%)'};
+    visibility: ${props => props.$isHidden ? 'visible' : 'hidden'};
+    transition:
+        transform 250ms var(--ease-out),
+        visibility 250ms;
+
+    @media (prefers-reduced-motion: reduce) {
+        transform: none;
+        opacity: ${props => props.$isHidden ? 1 : 0};
+        transition: opacity 200ms var(--ease-out), visibility 200ms;
+    }
     border-bottom-style: solid;
     border-bottom-color: rgba(255, 255, 255, 0.09);
     border-bottom-width: 1px;
@@ -90,6 +119,7 @@ export const ArrowImage = styled(Image)<Props>`
     width: 12px;
     height: 24px;
     transform: ${props => props.$isHidden ? 'rotate(90deg)' : 'rotate(270deg)'};
+    transition: transform 200ms var(--ease-out);
     margin-left: 10px;
 `;
 
@@ -111,8 +141,8 @@ export const WrapperLabelList = styled.ul<Props>`
     cursor: pointer;
     color: #fff;
     font-weight: normal;
-    display: ${props => props.$isHidden ? 'none' : 'block'};
-    
+    ${dropdownMotion}
+
 
     li {
         margin-top: 10px;
@@ -138,7 +168,9 @@ export const WrapperListCountry = styled.ul<Props>`
     position: absolute;
     bottom: -190px;
     right: 0px;
-    display: ${props => props.$isHidden ? 'none' : 'block'};
+    display: block;
+    ${dropdownMotion}
+    transform-origin: top right;
 
     li {
         color: #fff;
